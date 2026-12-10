@@ -2,31 +2,59 @@
 
 Videoteca de jiu-jitsu para os alunos da academia. As técnicas ficam em vídeo, organizadas por posição e por faixa/grau.
 
+**Site:** https://gabrielsanc.github.io/tatame-app/
+
 ## O que o app faz
 
 - **10 posições:** em pé, guarda fechada, guarda aberta, meia-guarda, cem quilos, joelho na barriga, montada, costas, tartaruga e fundamentos. As posições que pontuam mostram a pontuação da IBJJF.
 - **Filtro por faixa:** branca, azul, roxa, marrom e preta. Ao tocar em uma faixa, abrem os graus dela (lisa, 1º, 2º e 3º grau).
 - **Busca** pelo nome da técnica.
-- **Modo instrutor:** quem pode editar o app envia vídeos (MP4/WebM, até 32 MB), escolhendo posição, tipo, faixa e detalhes. Também pode remover vídeos e mudar o nome da academia.
-- **Alunos** só assistem.
+- **Vídeos do YouTube** (não listados) tocam dentro do app, então o aluno não precisa receber link nenhum.
+- **Instalável:** no Android, abra o site no Chrome, toque no menu ⋮ e escolha "Adicionar à tela inicial".
 
-## Onde ele roda hoje
+## Como adicionar um vídeo
 
-O app está publicado como artifact no claude.ai. O envio e o armazenamento dos vídeos usam recursos do próprio claude.ai:
+1. Suba o vídeo no YouTube com a visibilidade **Não listado**.
+2. Aqui no GitHub, abra o arquivo `videos.json` e clique no lápis (Editar).
+3. Adicione um bloco dentro de `"videos": [ ... ]`, separando os blocos por vírgula:
 
-- `assets`: guarda os arquivos de vídeo.
-- `artifact`: o app salva a lista de vídeos dentro da própria página.
+```json
+{
+  "academia": "Nossa Academia",
+  "videos": [
+    {
+      "titulo": "Armlock da guarda fechada",
+      "posicao": "guarda-fechada",
+      "faixa": "branca-1",
+      "tipo": "Finalização",
+      "descricao": "Controle a manga, gire o quadril e aperte os joelhos.",
+      "youtube": "https://youtu.be/CODIGO_DO_VIDEO"
+    }
+  ]
+}
+```
 
-Por isso, se você abrir o `index.html` fora do claude.ai (localmente ou no GitHub Pages), a interface funciona normalmente, mas o botão de enviar vídeos não aparece e não há vídeos para assistir.
+4. Clique em **Commit changes**. Em cerca de 1 minuto, o vídeo aparece no site.
 
-## Próximos passos possíveis
+### Valores aceitos
 
-Para rodar como site independente, troque o armazenamento por uma destas opções:
+| Campo | Valores |
+|---|---|
+| `posicao` | `em-pe`, `guarda-fechada`, `guarda-aberta`, `meia-guarda`, `cem-quilos`, `joelho-barriga`, `montada`, `costas`, `tartaruga`, `fundamentos` |
+| `faixa` | `branca`, `azul`, `roxa`, `marrom`, `preta` (faixa lisa), ou com grau: `branca-1`, `branca-2`, `branca-3`, `azul-1` … `preta-3` |
+| `tipo` | `Finalização`, `Raspagem`, `Passagem de guarda`, `Saída / defesa`, `Transição`, `Queda`, `Pegada / controle`, `Drill` |
+| `youtube` | o link do vídeo (youtu.be, youtube.com/watch ou shorts) |
+| `descricao` | opcional |
 
-- vídeos no YouTube como "não listado", exibidos dentro do app;
-- arquivos no Cloudflare R2.
+Para mudar o nome da academia, altere `"academia"` no mesmo arquivo.
 
-## Estrutura
+## Arquivos
 
-- `index.html`: o app inteiro (HTML, CSS e JavaScript em um arquivo só, sem dependências).
-- A lista de vídeos fica no bloco `<script id="data" type="application/json">`.
+- `index.html`: o app (HTML, CSS e JavaScript em um arquivo só).
+- `videos.json`: a lista de vídeos.
+- `manifest.webmanifest` e `icon.svg`: permitem instalar o site como app no celular.
+- `artifact/tatame-claude.html`: a versão que roda no claude.ai, com envio de vídeos pelo próprio app.
+
+## Observação
+
+Vídeos "não listados" não aparecem em buscas do YouTube, mas quem tiver o link consegue assistir e repassar.

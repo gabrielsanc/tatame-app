@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<meta name="theme-color" content="#1d3f8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
 <title>Tatame da Academia</title>
-<meta name="claude:search" content="Aplicativo de estudo de jiu-jitsu para os alunos de uma academia: vídeos de técnicas organizados por posição (guarda fechada, montada, costas, cem quilos e outras) e filtrados por faixa. O instrutor envia os vídeos pelo próprio app e os alunos assistem no celular. Parece uma videoteca ou biblioteca de técnicas de BJJ.">
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style id="css">
 /* Layout: app de uma coluna, faixa superior azul-tatame, grade de posições, folha de vídeo sobreposta */
@@ -77,6 +79,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media (min-width:760px){.sheet-bg{align-items:center}.sheet{border-radius:16px}}
 .sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .x{all:unset;cursor:pointer;font-size:26px;line-height:1;padding:2px 6px;color:var(--muted)}
+.yt{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 video{width:100%;max-width:100%;border-radius:10px;background:#000;aspect-ratio:16/9}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:12px;font-weight:600;background:var(--chip);padding:3px 8px;border-radius:999px;display:inline-flex;gap:6px;align-items:center}
@@ -130,6 +133,7 @@ function h(tag,attrs,kids){var el=document.createElement(tag);if(attrs)for(var k
  (kids||[]).forEach(function(c){if(c==null)return;el.appendChild(typeof c==="string"?document.createTextNode(c):c)});return el}
 function sw(b){if(!b.g)return "background:"+b.c;var l=[];for(var i=0;i<b.g;i++){var p=56+i*11;l.push("linear-gradient(90deg,transparent "+p+"%,#fff "+p+"%,#fff "+(p+5)+"%,transparent "+(p+5)+"%)")}
  return "width:28px;background:"+l.join(",")+",linear-gradient(90deg,"+b.c+" 0 50%,"+b.t+" 50% 92%,"+b.c+" 92%)"}
+function ytId(u){if(!u)return "";u=String(u).trim();if(/^[\w-]{11}$/.test(u))return u;var m=u.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);return m?m[1]:""}
 function fam(id){for(var i=0;i<FAMS.length;i++)if(FAMS[i].id===id)return FAMS[i];return null}
 function filterLabel(){if(!ui.fam)return "";var F=fam(ui.fam);return ui.grau==null?F.n.toLowerCase()+" (todos os graus)":belt(ui.grau?F.id+"-"+ui.grau:F.id).n.toLowerCase()}
 function beltFilter(){
@@ -194,8 +198,7 @@ function sheet(){
  var s=ui.sheet,inner;
  if(s.kind==="video"){var v=state.videos.filter(function(x){return x.id===s.id})[0];if(!v){ui.sheet=null;return null}
   var b=belt(v.faixa),p=pos(v.posicao);
-  var vid=h("video",{controls:true,playsinline:true,preload:"metadata",src:"/_blob/"+v.assetId});
-  vid.addEventListener("error",function(){setMsg("Não foi possível carregar este vídeo agora. Tente de novo mais tarde ou avise o professor.",true)});
+  var yid=ytId(v.youtube);var vid=yid?h("div",{class:"yt"},[h("iframe",{src:"https://www.youtube-nocookie.com/embed/"+yid+"?rel=0&modestbranding=1",title:v.titulo,allow:"accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen",allowfullscreen:true,loading:"lazy"})]):h("div",{class:"empty",text:"Link do vídeo inválido. Avise o professor."});
   inner=[h("div",{class:"sheet-top"},[h("h2",{text:v.titulo}),h("button",{class:"x",type:"button","aria-label":"Fechar",onclick:closeSheet,text:"×"})]),vid,
    h("div",{class:"tags"},[h("span",{class:"tag"},[h("span",{class:"swatch",style:sw(b)}),"Faixa "+b.n.toLowerCase()]),h("span",{class:"tag",text:v.tipo}),p?h("span",{class:"tag",text:p.n}):null]),
    v.descricao?h("p",{class:"descr",text:v.descricao}):null,h("div",{id:"status",class:"status"+(ui.err?" err":""),text:ui.msg})];
@@ -260,14 +263,11 @@ function save(okMsg){
   if(c==="not_writer"||c==="not_granted"){ui.editor=false;setMsg("Só o instrutor pode alterar o app.",true);return}
   setMsg("Não foi possível salvar agora. Tente de novo em instantes.",true)});
 }
+var loading=true;
+fetch("videos.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d.academia)state.academia=String(d.academia);state.videos=(d.videos||[]).filter(function(v){return v&&v.titulo&&v.youtube}).map(function(v,i){return {id:"v"+i,titulo:String(v.titulo),posicao:String(v.posicao||"fundamentos"),faixa:String(v.faixa||"branca"),tipo:String(v.tipo||"Drill"),descricao:String(v.descricao||""),youtube:String(v.youtube)}});document.title=state.academia+" · Tatame";render()}).catch(function(){var b=document.getElementById("body");if(b)b.insertBefore(h("div",{class:"empty",text:"Não foi possível carregar a lista de vídeos. Verifique a internet e abra o app de novo."}),b.firstChild)});
 window.addEventListener("hashchange",route);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ui.sheet)closeSheet()});
 route();
-if(window.claude&&claude.use){
- Promise.all([claude.use("assets"),claude.use("artifact")]).then(function(r){
-  if(r[0]&&r[1]){ui.assets=r[0];ui.artifact=r[1];ui.editor=true;render()}
- }).catch(function(){});
-}
 })();
 </script>
 
