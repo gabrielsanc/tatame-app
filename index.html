@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Tatame da Academia</title>
+<meta name="claude:search" content="Aplicativo de estudo de jiu-jitsu para os alunos de uma academia: vídeos de técnicas organizados por posição (guarda fechada, montada, costas, cem quilos e outras) e filtrados por faixa. O instrutor envia os vídeos pelo próprio app e os alunos assistem no celular. Parece uma videoteca ou biblioteca de técnicas de BJJ.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style id="css">
+/* Layout: app de uma coluna, faixa superior azul-tatame, grade de posições, folha de vídeo sobreposta */
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --fg:#141a24; --muted:#5b6678; --line:#d7dde6;
+  --mat:#1d3f8f; --mat-ink:#ffffff; --accent:#d8362b; --chip:#e3e8f0;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1118; --surface:#161c27; --fg:#e8edf5; --muted:#97a3b6; --line:#27303f;
+  --mat:#1a3577; --mat-ink:#ffffff; --accent:#f0574b; --chip:#212a38; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1118; --surface:#161c27; --fg:#e8edf5; --muted:#97a3b6; --line:#27303f;
+  --mat:#1a3577; --mat-ink:#ffffff; --accent:#f0574b; --chip:#212a38; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{background:var(--mat);color:var(--mat-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);
+  background-image:repeating-linear-gradient(90deg,transparent 0 119px,rgba(255,255,255,.06) 119px 120px)}
+.top .wrap{padding-block:22px 18px;display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.8;font-weight:600}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,7vw,44px);line-height:1;margin:0;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+h2{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.1;margin:0;text-transform:uppercase;text-wrap:balance}
+.belt-line{height:8px;background:linear-gradient(90deg,#f4f4f4 0 20%,#2456d6 20% 40%,#6d2fa8 40% 60%,#6e4325 60% 80%,#121212 80% 100%)}
+main .wrap{padding-block:18px 48px;display:flex;flex-direction:column;gap:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 220px;min-width:0;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.belts{display:flex;flex-wrap:wrap;gap:6px}
+.belt{font:600 13px var(--body);padding:6px 10px 6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.belt[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.belt-filter{display:flex;flex-direction:column;gap:8px}
+.graus{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:12px;background:var(--chip)}
+.belt.sm{font-size:12px;padding:5px 9px 5px 7px}
+.chev{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.6;margin-left:2px}
+.chev.up{transform:rotate(-135deg) translate(-1px,-1px)}
+.swatch{width:18px;height:8px;border-radius:2px;border:1px solid rgba(127,127,127,.5);flex:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tile:focus-visible,.tech:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tile{all:unset;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:118px}
+.tile:hover{border-color:var(--muted)}
+.tile .name{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.05;text-transform:uppercase}
+.tile .desc{color:var(--muted);font-size:13px;line-height:1.35;flex:1}
+.tile .meta{display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pts{font:700 11px var(--body);letter-spacing:.04em;background:var(--accent);color:#fff;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.back{all:unset;cursor:pointer;font-weight:600;color:var(--muted);font-size:14px}
+.pos-head{display:flex;flex-direction:column;gap:6px}
+.pos-head p{margin:0;color:var(--muted);max-width:62ch}
+.list{display:flex;flex-direction:column;gap:8px}
+.tech{all:unset;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.tech .play{width:38px;height:38px;border-radius:50%;background:var(--mat);display:grid;place-items:center}
+.tech .play::before{content:"";border-left:12px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.tech .t{min-width:0}
+.tech .t strong{display:block;font-weight:600;overflow-wrap:anywhere}
+.tech .t span{color:var(--muted);font-size:13px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:20px;color:var(--muted);text-align:center}
+.btn{font:600 14px var(--body);padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--accent);border-color:var(--accent)}
+.btn:disabled{opacity:.55;cursor:default}
+.coach{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.coach p{margin:0;font-size:13px;color:var(--muted);flex:1 1 240px}
+.sheet-bg{position:fixed;inset:0;background:rgba(5,8,14,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);color:var(--fg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+@media (min-width:760px){.sheet-bg{align-items:center}.sheet{border-radius:16px}}
+.sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.x{all:unset;cursor:pointer;font-size:26px;line-height:1;padding:2px 6px;color:var(--muted)}
+video{width:100%;max-width:100%;border-radius:10px;background:#000;aspect-ratio:16/9}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:600;background:var(--chip);padding:3px 8px;border-radius:999px;display:inline-flex;gap:6px;align-items:center}
+.descr{margin:0;white-space:pre-wrap;max-width:65ch}
+form{display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+input[type=text],select,textarea{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
+textarea{min-height:80px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+.hint{font-size:12px;color:var(--muted);font-weight:400}
+.status{font-size:13px;color:var(--muted);min-height:1.2em}
+.status.err{color:var(--accent)}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+</style>
+<div id="root"></div>
+<script id="data" type="application/json">{"academia":"Nossa Academia","videos":[]}</script>
+<script id="app">
+(function(){
+var POS=[
+ {id:"em-pe",n:"Em pé",d:"Pegadas, quedas e puxadas para a guarda.",p:"Queda 2 pts"},
+ {id:"guarda-fechada",n:"Guarda fechada",d:"Pernas cruzadas nas costas do oponente.",p:""},
+ {id:"guarda-aberta",n:"Guarda aberta",d:"De la Riva, aranha, laço, borboleta.",p:""},
+ {id:"meia-guarda",n:"Meia-guarda",d:"Uma perna do oponente presa entre as suas.",p:""},
+ {id:"cem-quilos",n:"Cem quilos",d:"Controle lateral, peito com peito.",p:"Passagem 3 pts"},
+ {id:"joelho-barriga",n:"Joelho na barriga",d:"Joelho sobre o tronco, pressão e mobilidade.",p:"2 pts"},
+ {id:"montada",n:"Montada",d:"Sentado sobre o tronco do oponente.",p:"4 pts"},
+ {id:"costas",n:"Costas",d:"Ganchos colocados e controle do tronco.",p:"4 pts"},
+ {id:"tartaruga",n:"Tartaruga",d:"Oponente em quatro apoios, defendendo.",p:""},
+ {id:"fundamentos",n:"Fundamentos",d:"Fuga de quadril, rolamentos, postura, base.",p:""}
+];
+var FAMS=[
+ {id:"branca",n:"Branca",c:"#f4f4f4",t:"#111"},{id:"azul",n:"Azul",c:"#2456d6",t:"#111"},{id:"roxa",n:"Roxa",c:"#6d2fa8",t:"#111"},
+ {id:"marrom",n:"Marrom",c:"#6e4325",t:"#111"},{id:"preta",n:"Preta",c:"#121212",t:"#c62828"}
+];
+var GRAUS=3;
+var BELTS=[];FAMS.forEach(function(F){for(var g=0;g<=GRAUS;g++)BELTS.push({id:g?F.id+"-"+g:F.id,f:F.id,n:g?F.n+" "+g+"º grau":F.n,c:F.c,t:F.t,g:g})});
+var TIPOS=["Finalização","Raspagem","Passagem de guarda","Saída / defesa","Transição","Queda","Pegada / controle","Drill"];
+var state; try{state=JSON.parse(document.getElementById("data").textContent)}catch(e){state={academia:"Nossa Academia",videos:[]}}
+state.videos=state.videos||[];
+var CSS=document.getElementById("css").textContent;
+var APP=document.getElementById("app").textContent;
+var root=document.getElementById("root");
+var ui={pos:null,belt:null,q:"",sheet:null,editor:false,assets:null,artifact:null,busy:false,msg:"",err:false,confirmDel:false};
+ui.fam=null;ui.grau=null;ui.open=null;
+try{var s=JSON.parse(sessionStorage.getItem("tatame-filtro")||"null");if(s&&s.f){ui.fam=s.f;ui.grau=(typeof s.g==="number")?s.g:null;ui.open=s.f}}catch(e){}
+
+function h(tag,attrs,kids){var el=document.createElement(tag);if(attrs)for(var k in attrs){var v=attrs[k];if(v==null||v===false)continue;
+ if(k==="text")el.textContent=v;else if(k.slice(0,2)==="on")el.addEventListener(k.slice(2),v);else el.setAttribute(k,v===true?"":v)}
+ (kids||[]).forEach(function(c){if(c==null)return;el.appendChild(typeof c==="string"?document.createTextNode(c):c)});return el}
+function sw(b){if(!b.g)return "background:"+b.c;var l=[];for(var i=0;i<b.g;i++){var p=56+i*11;l.push("linear-gradient(90deg,transparent "+p+"%,#fff "+p+"%,#fff "+(p+5)+"%,transparent "+(p+5)+"%)")}
+ return "width:28px;background:"+l.join(",")+",linear-gradient(90deg,"+b.c+" 0 50%,"+b.t+" 50% 92%,"+b.c+" 92%)"}
+function fam(id){for(var i=0;i<FAMS.length;i++)if(FAMS[i].id===id)return FAMS[i];return null}
+function filterLabel(){if(!ui.fam)return "";var F=fam(ui.fam);return ui.grau==null?F.n.toLowerCase()+" (todos os graus)":belt(ui.grau?F.id+"-"+ui.grau:F.id).n.toLowerCase()}
+function beltFilter(){
+ var main=h("div",{class:"belts",role:"group","aria-label":"Filtrar por faixa"},[h("button",{class:"belt",type:"button","aria-pressed":String(!ui.fam),onclick:function(){setFilter(null,null);ui.open=null;render()},text:"Todas"})]
+  .concat(FAMS.map(function(F){var on=ui.open===F.id;return h("button",{class:"belt",type:"button","aria-pressed":String(ui.fam===F.id),"aria-expanded":String(on),
+   onclick:function(){if(on){ui.open=null}else{ui.open=F.id;if(ui.fam!==F.id)setFilter(F.id,null)}render()}},[h("span",{class:"swatch",style:"background:"+F.c}),F.n,h("span",{class:"chev"+(on?" up":""),"aria-hidden":"true"})])})));
+ var box=h("div",{class:"belt-filter"},[main]);
+ if(ui.open){var F=fam(ui.open);var opts=[{g:null,n:"Todos os graus"}];for(var g=0;g<=GRAUS;g++)opts.push({g:g,n:g?g+"º grau":"Lisa"});
+  box.appendChild(h("div",{class:"graus",role:"group","aria-label":"Graus da faixa "+F.n.toLowerCase()},opts.map(function(o){var b=o.g==null?null:belt(o.g?F.id+"-"+o.g:F.id);
+   return h("button",{class:"belt sm",type:"button","aria-pressed":String(ui.fam===F.id&&ui.grau===o.g),onclick:function(){setFilter(F.id,o.g);render()}},[b?h("span",{class:"swatch",style:sw(b)}):null,o.n])})))}
+ return box}
+function belt(id){for(var i=0;i<BELTS.length;i++)if(BELTS[i].id===id)return BELTS[i];return BELTS[0]}
+function pos(id){for(var i=0;i<POS.length;i++)if(POS[i].id===id)return POS[i];return null}
+function beltRank(id){for(var i=0;i<BELTS.length;i++)if(BELTS[i].id===id)return i;return 0}
+function visible(v){if(!ui.fam)return true;var b=belt(v.faixa);if(b.f!==ui.fam)return false;return ui.grau==null||b.g===ui.grau}
+function plural(n){return n===1?"1 vídeo":n+" vídeos"}
+
+function render(){
+ root.textContent="";
+ var top=h("header",{class:"top"},[h("div",{class:"wrap"},[h("span",{class:"eyebrow",text:"Videoteca de jiu-jitsu"}),h("h1",{text:state.academia||"Nossa Academia"})])]);
+ root.appendChild(top);root.appendChild(h("div",{class:"belt-line","aria-hidden":"true"}));
+ var w=h("div",{class:"wrap"});root.appendChild(h("main",null,[w]));
+ if(ui.editor)w.appendChild(h("div",{class:"coach"},[h("p",{text:"Você está no modo instrutor. Os alunos só assistem; enviar, editar e remover vídeos aparece só para você."}),
+  h("div",{class:"confirm"},[h("button",{class:"btn",type:"button",onclick:function(){openSheet({kind:"settings"})},text:"Nome da academia"}),
+  h("button",{class:"btn primary",type:"button",onclick:function(){openSheet({kind:"add"})},text:"+ Adicionar vídeo"})])]));
+ var belts=beltFilter();
+ if(!ui.pos){
+  var search=h("input",{id:"busca",class:"search",type:"search",placeholder:"Buscar técnica (ex.: armlock, kimura)",value:ui.q,"aria-label":"Buscar técnica",oninput:function(e){ui.q=e.target.value;renderBody()}});
+  w.appendChild(h("div",{class:"toolbar"},[search]));w.appendChild(belts);
+  var body=h("div",{id:"body",style:"display:flex;flex-direction:column;gap:12px"});w.appendChild(body);renderBody();
+ }else{
+  var p=pos(ui.pos);var vids=state.videos.filter(function(v){return v.posicao===p.id&&visible(v)}).sort(function(a,b){return beltRank(a.faixa)-beltRank(b.faixa)||a.titulo.localeCompare(b.titulo)});
+  w.appendChild(h("button",{class:"back",type:"button",onclick:function(){go(null)},text:"← Todas as posições"}));
+  w.appendChild(h("div",{class:"pos-head"},[h("h2",{text:p.n}),h("p",{text:p.d}),p.p?h("div",null,[h("span",{class:"pts",text:"IBJJF · "+p.p})]):null]));
+  w.appendChild(belts);
+  w.appendChild(vids.length?list(vids,false):h("div",{class:"empty",text:ui.fam?"Nenhum vídeo desta posição para a faixa "+filterLabel()+" ainda.":"Nenhum vídeo desta posição ainda."+(ui.editor?" Toque em “Adicionar vídeo” para enviar o primeiro.":" Seu professor vai adicionar em breve.")}));
+ }
+ if(ui.sheet)root.appendChild(sheet());
+}
+function renderBody(){
+ var body=document.getElementById("body");if(!body)return;body.textContent="";
+ var q=ui.q.trim().toLowerCase();
+ if(q){var hits=state.videos.filter(function(v){return visible(v)&&(v.titulo+" "+(v.descricao||"")+" "+v.tipo).toLowerCase().indexOf(q)>=0});
+  body.appendChild(hits.length?list(hits,true):h("div",{class:"empty",text:"Nenhuma técnica encontrada para “"+ui.q.trim()+"”."}));return}
+ if(!state.videos.length)body.appendChild(h("div",{class:"empty",text:ui.editor?"Ainda não há vídeos. Toque em “Adicionar vídeo” para enviar o primeiro; ele aparece aqui na posição escolhida.":"Ainda não há vídeos. Assim que o professor enviar, eles aparecem aqui, separados por posição."}));
+ body.appendChild(h("div",{class:"grid"},POS.map(function(p){var n=state.videos.filter(function(v){return v.posicao===p.id&&visible(v)}).length;
+  return h("button",{class:"tile",type:"button",onclick:function(){go(p.id)}},[h("span",{class:"name",text:p.n}),h("span",{class:"desc",text:p.d}),
+   h("span",{class:"meta"},[h("span",{text:plural(n)}),p.p?h("span",{class:"pts",text:p.p}):null])])})));
+}
+function list(vids,showPos){return h("div",{class:"list"},vids.map(function(v){var b=belt(v.faixa);
+ return h("button",{class:"tech",type:"button",onclick:function(){openSheet({kind:"video",id:v.id})}},[h("span",{class:"play","aria-hidden":"true"}),
+  h("span",{class:"t"},[h("strong",{text:v.titulo}),h("span",{text:v.tipo+(showPos&&pos(v.posicao)?" · "+pos(v.posicao).n:"")})]),
+  h("span",{class:"tag"},[h("span",{class:"swatch",style:sw(b)}),b.n])])}))}
+function setFilter(f,g){ui.fam=f;ui.grau=g;try{f?sessionStorage.setItem("tatame-filtro",JSON.stringify({f:f,g:g})):sessionStorage.removeItem("tatame-filtro")}catch(e){}}
+function go(id){location.hash=id?id:"";if(!id){ui.pos=null;render()}}
+function route(){var id=location.hash.slice(1);ui.pos=pos(id)?id:null;render();window.scrollTo(0,0)}
+function openSheet(s){ui.sheet=s;ui.msg="";ui.err=false;ui.confirmDel=false;render()}
+function closeSheet(){if(ui.busy)return;ui.sheet=null;render()}
+function setMsg(m,err){ui.msg=m;ui.err=!!err;var el=document.getElementById("status");if(el){el.textContent=m;el.className="status"+(err?" err":"")}}
+
+function sheet(){
+ var s=ui.sheet,inner;
+ if(s.kind==="video"){var v=state.videos.filter(function(x){return x.id===s.id})[0];if(!v){ui.sheet=null;return null}
+  var b=belt(v.faixa),p=pos(v.posicao);
+  var vid=h("video",{controls:true,playsinline:true,preload:"metadata",src:"/_blob/"+v.assetId});
+  vid.addEventListener("error",function(){setMsg("Não foi possível carregar este vídeo agora. Tente de novo mais tarde ou avise o professor.",true)});
+  inner=[h("div",{class:"sheet-top"},[h("h2",{text:v.titulo}),h("button",{class:"x",type:"button","aria-label":"Fechar",onclick:closeSheet,text:"×"})]),vid,
+   h("div",{class:"tags"},[h("span",{class:"tag"},[h("span",{class:"swatch",style:sw(b)}),"Faixa "+b.n.toLowerCase()]),h("span",{class:"tag",text:v.tipo}),p?h("span",{class:"tag",text:p.n}):null]),
+   v.descricao?h("p",{class:"descr",text:v.descricao}):null,h("div",{id:"status",class:"status"+(ui.err?" err":""),text:ui.msg})];
+  if(ui.editor)inner.push(ui.confirmDel?h("div",{class:"confirm"},[h("span",{text:"Remover este vídeo para todos?"}),h("button",{class:"btn danger",type:"button",disabled:ui.busy,onclick:function(){removeVideo(v)},text:"Sim, remover"}),h("button",{class:"btn",type:"button",onclick:function(){ui.confirmDel=false;render()},text:"Cancelar"})])
+   :h("div",null,[h("button",{class:"btn danger",type:"button",onclick:function(){ui.confirmDel=true;render()},text:"Remover vídeo"})]));
+ }else if(s.kind==="add"){
+  var f=h("form",{onsubmit:function(e){e.preventDefault();addVideo(f)}},[
+   h("label",null,["Arquivo de vídeo",h("input",{id:"f-file",name:"file",type:"file",accept:"video/mp4,video/webm",required:true}),h("span",{class:"hint",text:"MP4 ou WebM, até 32 MB. Grave em 720p e mantenha o vídeo curto (1 a 2 minutos)."})]),
+   h("label",null,["Nome da técnica",h("input",{id:"f-titulo",name:"titulo",type:"text",required:true,maxlength:"80",placeholder:"Ex.: Armlock da guarda fechada"})]),
+   h("div",{class:"row2"},[h("label",null,["Posição",h("select",{id:"f-pos",name:"posicao"},POS.map(function(p){return h("option",{value:p.id,selected:p.id===ui.pos,text:p.n})}))]),
+    h("label",null,["Tipo",h("select",{id:"f-tipo",name:"tipo"},TIPOS.map(function(t){return h("option",{value:t,text:t})}))])]),
+   h("label",null,["Faixa recomendada",h("select",{id:"f-faixa",name:"faixa"},FAMS.map(function(F){return h("optgroup",{label:"Faixa "+F.n.toLowerCase()},BELTS.filter(function(b){return b.f===F.id}).map(function(b){return h("option",{value:b.id,selected:ui.fam===F.id&&ui.grau===b.g,text:b.g?b.n:F.n+" (lisa)"})}))}))]),
+   h("label",null,["Detalhes (opcional)",h("textarea",{id:"f-desc",name:"descricao",maxlength:"1200",placeholder:"Pontos-chave, erros comuns, de onde sai a técnica…"})]),
+   h("div",{id:"status",class:"status"+(ui.err?" err":""),text:ui.msg}),
+   h("div",{class:"confirm"},[h("button",{class:"btn primary",type:"submit",disabled:ui.busy,text:"Enviar vídeo"}),h("button",{class:"btn",type:"button",onclick:closeSheet,text:"Cancelar"})])]);
+  inner=[h("div",{class:"sheet-top"},[h("h2",{text:"Adicionar vídeo"}),h("button",{class:"x",type:"button","aria-label":"Fechar",onclick:closeSheet,text:"×"})]),f];
+ }else{
+  var g=h("form",{onsubmit:function(e){e.preventDefault();var n=g.querySelector("#f-nome").value.trim();if(!n)return;state.academia=n.slice(0,60);save("Nome salvo.")}},[
+   h("label",null,["Nome da academia",h("input",{id:"f-nome",type:"text",maxlength:"60",value:state.academia,required:true})]),
+   h("div",{id:"status",class:"status"+(ui.err?" err":""),text:ui.msg}),
+   h("div",{class:"confirm"},[h("button",{class:"btn primary",type:"submit",disabled:ui.busy,text:"Salvar"}),h("button",{class:"btn",type:"button",onclick:closeSheet,text:"Cancelar"})])]);
+  inner=[h("div",{class:"sheet-top"},[h("h2",{text:"Configurações"}),h("button",{class:"x",type:"button","aria-label":"Fechar",onclick:closeSheet,text:"×"})]),g];
+ }
+ var bg=h("div",{class:"sheet-bg",onclick:function(e){if(e.target===bg)closeSheet()}},[h("div",{class:"sheet",role:"dialog","aria-modal":"true"},inner)]);
+ return bg;
+}
+
+function addVideo(f){
+ var file=f.querySelector("#f-file").files[0];if(!file)return;
+ var type=file.type==="video/webm"?"video/webm":(file.type==="video/mp4"||/\.mp4$/i.test(file.name)?"video/mp4":"");
+ if(!type){setMsg("Use um vídeo MP4 ou WebM.",true);return}
+ if(file.size>32*1024*1024){setMsg("Este vídeo tem "+(file.size/1048576).toFixed(0)+" MB e o limite é 32 MB. Exporte em 720p ou corte o vídeo e tente de novo.",true);return}
+ var item={id:"v"+Date.now().toString(36),titulo:f.querySelector("#f-titulo").value.trim().slice(0,80),posicao:f.querySelector("#f-pos").value,
+  tipo:f.querySelector("#f-tipo").value,faixa:f.querySelector("#f-faixa").value,descricao:f.querySelector("#f-desc").value.trim().slice(0,1200),criado:new Date().toISOString()};
+ if(!item.titulo){setMsg("Dê um nome para a técnica.",true);return}
+ ui.busy=true;f.querySelector("[type=submit]").disabled=true;setMsg("Enviando vídeo… não feche esta tela.");
+ ui.assets.upload(file,{type:type}).then(function(r){item.assetId=r.id;state.videos.push(item);save("Vídeo publicado.")})
+ .catch(function(e){ui.busy=false;f.querySelector("[type=submit]").disabled=false;var c=e&&e.code;
+  setMsg(c==="too_large"?"O vídeo passou de 32 MB. Exporte em 720p e tente de novo.":c==="unsupported_type"?"Formato não aceito. Use MP4 ou WebM.":c==="quota_or_state"?"O espaço de vídeos do app está cheio. Remova vídeos antigos para liberar espaço.":"Não foi possível enviar agora. Tente de novo em instantes.",true)});
+}
+function removeVideo(v){
+ ui.busy=true;setMsg("Removendo…");
+ ui.assets.delete(v.assetId).catch(function(){}).then(function(){state.videos=state.videos.filter(function(x){return x.id!==v.id});ui.sheet=null;save("Vídeo removido.")});
+}
+function esc(s){return s.replace(/</g,"\\u003c")}
+function buildPage(){
+ var head=document.querySelector("title");
+ return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>'
+ +'<title>Tatame da Academia</title>\n'
+ +'<meta name="claude:search" content="'+document.querySelector('meta[name="claude:search"]').getAttribute("content").replace(/"/g,"&quot;")+'">\n'
+ +'<meta name="claude:viewport-fit-sides" content="cover">\n'
+ +'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">\n'
+ +'<style id="css">'+CSS+'</style>\n<div id="root"></div>\n'
+ +'<script id="data" type="application/json">'+esc(JSON.stringify(state))+'<\/script>\n'
+ +'<script id="app">'+APP+'<\/script>\n</body></html>';
+}
+function save(okMsg){
+ ui.busy=true;setMsg("Salvando…");
+ ui.artifact.publish(buildPage()).then(function(){ui.busy=false;setMsg(okMsg)})
+ .catch(function(e){ui.busy=false;var c=e&&e.code;
+  if(c==="conflict"){setMsg("Outra pessoa salvou ao mesmo tempo. A página vai recarregar; envie de novo se precisar.",true);return}
+  if(c==="not_writer"||c==="not_granted"){ui.editor=false;setMsg("Só o instrutor pode alterar o app.",true);return}
+  setMsg("Não foi possível salvar agora. Tente de novo em instantes.",true)});
+}
+window.addEventListener("hashchange",route);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ui.sheet)closeSheet()});
+route();
+if(window.claude&&claude.use){
+ Promise.all([claude.use("assets"),claude.use("artifact")]).then(function(r){
+  if(r[0]&&r[1]){ui.assets=r[0];ui.artifact=r[1];ui.editor=true;render()}
+ }).catch(function(){});
+}
+})();
+</script>
+
+</body>
+</html>
