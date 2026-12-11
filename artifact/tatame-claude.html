@@ -110,11 +110,14 @@ var POS=[
  {id:"fundamentos",n:"Fundamentos",d:"Fuga de quadril, rolamentos, postura, base.",p:""}
 ];
 var FAMS=[
- {id:"branca",n:"Branca",c:"#f4f4f4",t:"#111"},{id:"azul",n:"Azul",c:"#2456d6",t:"#111"},{id:"roxa",n:"Roxa",c:"#6d2fa8",t:"#111"},
+ {id:"branca",n:"Branca",c:"#f4f4f4",t:"#111",graus:4,teste:true,lisa:"Faixa branca"},{id:"azul",n:"Azul",c:"#2456d6",t:"#111"},{id:"roxa",n:"Roxa",c:"#6d2fa8",t:"#111"},
  {id:"marrom",n:"Marrom",c:"#6e4325",t:"#111"},{id:"preta",n:"Preta",c:"#121212",t:"#c62828"}
 ];
-var GRAUS=3;
-var BELTS=[];FAMS.forEach(function(F){for(var g=0;g<=GRAUS;g++)BELTS.push({id:g?F.id+"-"+g:F.id,f:F.id,n:g?F.n+" "+g+"º grau":F.n,c:F.c,t:F.t,g:g})});
+var GRAUS=3,TESTE=99;
+function nGraus(F){return F.graus||GRAUS}
+function beltId(F,g){return g===TESTE?F.id+"-teste":g?F.id+"-"+g:F.id}
+var BELTS=[];FAMS.forEach(function(F){for(var g=0;g<=nGraus(F);g++)BELTS.push({id:beltId(F,g),f:F.id,n:g?F.n+" "+g+"º grau":F.n,c:F.c,t:F.t,g:g});
+ if(F.teste)BELTS.push({id:beltId(F,TESTE),f:F.id,n:F.n+" – teste",c:F.c,t:F.t,g:TESTE,teste:true,s:nGraus(F)})});
 var TIPOS=["Finalização","Raspagem","Passagem de guarda","Saída / defesa","Transição","Queda","Pegada / controle","Drill"];
 var state; try{state=JSON.parse(document.getElementById("data").textContent)}catch(e){state={academia:"Nossa Academia",videos:[]}}
 state.videos=state.videos||[];
@@ -128,17 +131,17 @@ try{var s=JSON.parse(sessionStorage.getItem("tatame-filtro")||"null");if(s&&s.f)
 function h(tag,attrs,kids){var el=document.createElement(tag);if(attrs)for(var k in attrs){var v=attrs[k];if(v==null||v===false)continue;
  if(k==="text")el.textContent=v;else if(k.slice(0,2)==="on")el.addEventListener(k.slice(2),v);else el.setAttribute(k,v===true?"":v)}
  (kids||[]).forEach(function(c){if(c==null)return;el.appendChild(typeof c==="string"?document.createTextNode(c):c)});return el}
-function sw(b){if(!b.g)return "background:"+b.c;var l=[];for(var i=0;i<b.g;i++){var p=56+i*11;l.push("linear-gradient(90deg,transparent "+p+"%,#fff "+p+"%,#fff "+(p+5)+"%,transparent "+(p+5)+"%)")}
- return "width:28px;background:"+l.join(",")+",linear-gradient(90deg,"+b.c+" 0 50%,"+b.t+" 50% 92%,"+b.c+" 92%)"}
+function sw(b){if(!b.g)return "background:"+b.c;var k=b.teste?b.s:b.g,step=k>3?9:11,l=[];for(var i=0;i<k;i++){var p=56+i*step;l.push("linear-gradient(90deg,transparent "+p+"%,#fff "+p+"%,#fff "+(p+5)+"%,transparent "+(p+5)+"%)")}
+ return "width:28px;"+(b.teste?"box-shadow:0 0 0 2px var(--accent);":"")+"background:"+l.join(",")+",linear-gradient(90deg,"+b.c+" 0 50%,"+b.t+" 50% 92%,"+b.c+" 92%)"}
 function fam(id){for(var i=0;i<FAMS.length;i++)if(FAMS[i].id===id)return FAMS[i];return null}
-function filterLabel(){if(!ui.fam)return "";var F=fam(ui.fam);return ui.grau==null?F.n.toLowerCase()+" (todos os graus)":belt(ui.grau?F.id+"-"+ui.grau:F.id).n.toLowerCase()}
+function filterLabel(){if(!ui.fam)return "";var F=fam(ui.fam);return ui.grau==null?F.n.toLowerCase()+" (todos os graus)":belt(beltId(F,ui.grau)).n.toLowerCase()}
 function beltFilter(){
  var main=h("div",{class:"belts",role:"group","aria-label":"Filtrar por faixa"},[h("button",{class:"belt",type:"button","aria-pressed":String(!ui.fam),onclick:function(){setFilter(null,null);ui.open=null;render()},text:"Todas"})]
   .concat(FAMS.map(function(F){var on=ui.open===F.id;return h("button",{class:"belt",type:"button","aria-pressed":String(ui.fam===F.id),"aria-expanded":String(on),
    onclick:function(){if(on){ui.open=null}else{ui.open=F.id;if(ui.fam!==F.id)setFilter(F.id,null)}render()}},[h("span",{class:"swatch",style:"background:"+F.c}),F.n,h("span",{class:"chev"+(on?" up":""),"aria-hidden":"true"})])})));
  var box=h("div",{class:"belt-filter"},[main]);
- if(ui.open){var F=fam(ui.open);var opts=[{g:null,n:"Todos os graus"}];for(var g=0;g<=GRAUS;g++)opts.push({g:g,n:g?g+"º grau":"Lisa"});
-  box.appendChild(h("div",{class:"graus",role:"group","aria-label":"Graus da faixa "+F.n.toLowerCase()},opts.map(function(o){var b=o.g==null?null:belt(o.g?F.id+"-"+o.g:F.id);
+ if(ui.open){var F=fam(ui.open);var opts=[{g:null,n:"Todos os graus"}];for(var g=0;g<=nGraus(F);g++)opts.push({g:g,n:g?g+"º grau":(F.lisa||"Lisa")});if(F.teste)opts.push({g:TESTE,n:"Teste"});
+  box.appendChild(h("div",{class:"graus",role:"group","aria-label":"Graus da faixa "+F.n.toLowerCase()},opts.map(function(o){var b=o.g==null?null:belt(beltId(F,o.g));
    return h("button",{class:"belt sm",type:"button","aria-pressed":String(ui.fam===F.id&&ui.grau===o.g),onclick:function(){setFilter(F.id,o.g);render()}},[b?h("span",{class:"swatch",style:sw(b)}):null,o.n])})))}
  return box}
 function belt(id){for(var i=0;i<BELTS.length;i++)if(BELTS[i].id===id)return BELTS[i];return BELTS[0]}
@@ -207,7 +210,7 @@ function sheet(){
    h("label",null,["Nome da técnica",h("input",{id:"f-titulo",name:"titulo",type:"text",required:true,maxlength:"80",placeholder:"Ex.: Armlock da guarda fechada"})]),
    h("div",{class:"row2"},[h("label",null,["Posição",h("select",{id:"f-pos",name:"posicao"},POS.map(function(p){return h("option",{value:p.id,selected:p.id===ui.pos,text:p.n})}))]),
     h("label",null,["Tipo",h("select",{id:"f-tipo",name:"tipo"},TIPOS.map(function(t){return h("option",{value:t,text:t})}))])]),
-   h("label",null,["Faixa recomendada",h("select",{id:"f-faixa",name:"faixa"},FAMS.map(function(F){return h("optgroup",{label:"Faixa "+F.n.toLowerCase()},BELTS.filter(function(b){return b.f===F.id}).map(function(b){return h("option",{value:b.id,selected:ui.fam===F.id&&ui.grau===b.g,text:b.g?b.n:F.n+" (lisa)"})}))}))]),
+   h("label",null,["Faixa recomendada",h("select",{id:"f-faixa",name:"faixa"},FAMS.map(function(F){return h("optgroup",{label:"Faixa "+F.n.toLowerCase()},BELTS.filter(function(b){return b.f===F.id}).map(function(b){return h("option",{value:b.id,selected:ui.fam===F.id&&ui.grau===b.g,text:b.teste?F.n+" – teste":b.g?b.n:(F.lisa||F.n+" (lisa)")})}))}))]),
    h("label",null,["Detalhes (opcional)",h("textarea",{id:"f-desc",name:"descricao",maxlength:"1200",placeholder:"Pontos-chave, erros comuns, de onde sai a técnica…"})]),
    h("div",{id:"status",class:"status"+(ui.err?" err":""),text:ui.msg}),
    h("div",{class:"confirm"},[h("button",{class:"btn primary",type:"submit",disabled:ui.busy,text:"Enviar vídeo"}),h("button",{class:"btn",type:"button",onclick:closeSheet,text:"Cancelar"})])]);
